@@ -1,172 +1,121 @@
 import { useState } from 'react'
 
-// Calendario mensual que marca los días con reservas activas
 function Calendar({ reservas, fechaSeleccionada, onSeleccionarFecha }) {
+  const hoy = new Date()
+  const [anio, setAnio] = useState(hoy.getFullYear())
+  const [mes,  setMes]  = useState(hoy.getMonth())
 
-  // Estado local para el mes visible en el calendario
-  const hoy       = new Date()
-  const [anio,  setAnio]  = useState(hoy.getFullYear())
-  const [mes,   setMes]   = useState(hoy.getMonth())
+  const DIAS  = ['D','L','M','X','J','V','S']
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                 'Julio','Agosto','Sep.','Oct.','Nov.','Dic.']
 
-  const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
-  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
-                 'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
+  const primerDia = new Date(anio, mes, 1).getDay()
+  const totalDias = new Date(anio, mes + 1, 0).getDate()
 
-  // Construye el array de días del mes actual incluyendo los huecos iniciales
-  const primerDia   = new Date(anio, mes, 1).getDay()
-  const diasEnMes   = new Date(anio, mes + 1, 0).getDate()
+  // Mapa: fecha → { completa: N, '3x3': N }
+  const mapa = {}
+  reservas.filter(r => r.estado === 'activa').forEach(r => {
+    const [y, m2, d] = r.fecha.split('-')
+    if (Number(y) === anio && Number(m2) === mes + 1) {
+      if (!mapa[r.fecha]) mapa[r.fecha] = { completa: 0, '3x3': 0 }
+      mapa[r.fecha][r.cancha]++
+    }
+  })
 
-  // Set de fechas que tienen al menos una reserva activa en este mes
-  const fechasConReserva = new Set(
-    reservas
-      .filter(r => r.estado === 'activa')
-      .map(r => r.fecha)
-  )
-
-  function formatFecha(d) {
-    const mm = String(mes + 1).padStart(2, '0')
-    const dd = String(d).padStart(2, '0')
-    return `${anio}-${mm}-${dd}`
+  function fmt(d) {
+    return `${anio}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
   }
-
-  function anteriorMes() {
-    if (mes === 0) { setMes(11); setAnio(a => a - 1) }
-    else setMes(m => m - 1)
-  }
-
-  function siguienteMes() {
-    if (mes === 11) { setMes(0); setAnio(a => a + 1) }
-    else setMes(m => m + 1)
-  }
-
-  // Celdas vacías al inicio + días del mes
-  const celdas = [
-    ...Array(primerDia).fill(null),
-    ...Array.from({ length: diasEnMes }, (_, i) => i + 1)
-  ]
 
   const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`
 
+  const celdas = [...Array(primerDia).fill(null), ...Array.from({length: totalDias},(_,i)=>i+1)]
+
+  function ant() { mes === 0 ? (setMes(11), setAnio(a=>a-1)) : setMes(m=>m-1) }
+  function sig() { mes ===11 ? (setMes(0),  setAnio(a=>a+1)) : setMes(m=>m+1) }
+
   return (
-    <div style={s.contenedor}>
+    <div style={s.box}>
+      {/* Nav mes */}
       <div style={s.nav}>
-        <button style={s.navBtn} onClick={anteriorMes}>‹</button>
-        <span style={s.mesLabel}>{meses[mes]} {anio}</span>
-        <button style={s.navBtn} onClick={siguienteMes}>›</button>
+        <button style={s.navBtn} onClick={ant}>‹</button>
+        <span style={s.mesLabel}>{MESES[mes]} {anio}</span>
+        <button style={s.navBtn} onClick={sig}>›</button>
       </div>
 
-      {/* Encabezados de días */}
+      {/* Días semana */}
       <div style={s.grid7}>
-        {diasSemana.map(d => (
-          <div key={d} style={s.diaSemana}>{d}</div>
-        ))}
+        {DIAS.map(d => <div key={d} style={s.dSemana}>{d}</div>)}
       </div>
 
-      {/* Celdas del calendario */}
+      {/* Celdas */}
       <div style={s.grid7}>
         {celdas.map((dia, i) => {
-          if (!dia) return <div key={`v${i}`} />
-
-          const fecha    = formatFecha(dia)
-          const tieneRsv = fechasConReserva.has(fecha)
-          const esHoy    = fecha === hoyStr
-          const selec    = fecha === fechaSeleccionada
+          if (!dia) return <div key={`e${i}`}/>
+          const fecha  = fmt(dia)
+          const info   = mapa[fecha]
+          const esHoy  = fecha === hoyStr
+          const selec  = fecha === fechaSeleccionada
 
           return (
             <div
               key={dia}
+              onClick={() => onSeleccionarFecha(fecha)}
               style={{
                 ...s.celda,
                 background: selec ? '#f97316' : esHoy ? '#1e3a5f' : 'transparent',
-                color:      selec ? '#fff' : tieneRsv ? '#f97316' : '#f1f5f9',
-                fontWeight: esHoy || selec ? '700' : '400',
-                border:     tieneRsv && !selec ? '1px solid #f97316' : '1px solid transparent',
+                border: selec ? '1px solid #f97316' : esHoy ? '1px solid #3b82f6' : '1px solid transparent',
+                color: selec ? '#fff' : '#f0f6ff',
+                fontWeight: selec || esHoy ? '700' : '400',
               }}
-              onClick={() => onSeleccionarFecha(fecha)}
             >
               {dia}
-              {tieneRsv && !selec && <div style={s.punto} />}
+              {/* Puntos de reservas por cancha */}
+              {info && (
+                <div style={s.puntos}>
+                  {info.completa > 0 && <span style={{...s.punto, background:'#f97316'}}/>}
+                  {info['3x3']   > 0 && <span style={{...s.punto, background:'#3b82f6'}}/>}
+                </div>
+              )}
             </div>
           )
         })}
       </div>
 
+      {/* Leyenda */}
       <div style={s.leyenda}>
-        <span style={s.leyItem}><span style={{...s.dot, background:'#f97316'}} /> Con reservas</span>
-        <span style={s.leyItem}><span style={{...s.dot, background:'#1e3a5f', border:'1px solid #3b82f6'}} /> Hoy</span>
+        <span style={s.leyItem}><span style={{...s.lDot, background:'#f97316'}}/> Completa</span>
+        <span style={s.leyItem}><span style={{...s.lDot, background:'#3b82f6'}}/> 3x3</span>
+        <span style={s.leyItem}><span style={{...s.lDot, background:'#1e3a5f', border:'1px solid #3b82f6'}}/> Hoy</span>
       </div>
     </div>
   )
 }
 
 const s = {
-  contenedor: {
-    background: '#1e293b',
-    borderRadius: '12px',
-    padding: '20px',
-  },
-  nav: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '16px',
-  },
+  box: { background: '#162032', borderRadius: '14px', padding: '20px' },
+  nav: { display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'14px' },
   navBtn: {
-    background: '#334155',
-    border: 'none',
-    color: '#f1f5f9',
-    fontSize: '1.4rem',
-    borderRadius: '6px',
-    width: '32px',
-    height: '32px',
-    lineHeight: '1',
+    background:'#1e3050', border:'none', color:'#f0f6ff',
+    fontSize:'1.3rem', borderRadius:'6px', width:'30px', height:'30px',
+    display:'flex', alignItems:'center', justifyContent:'center',
   },
-  mesLabel: {
-    fontWeight: '700',
-    fontSize: '1rem',
-    color: '#f1f5f9',
-  },
-  grid7: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(7, 1fr)',
-    gap: '4px',
-    marginBottom: '4px',
-  },
-  diaSemana: {
-    textAlign: 'center',
-    fontSize: '0.72rem',
-    color: '#64748b',
-    padding: '4px 0',
-    fontWeight: '600',
-  },
+  mesLabel: { fontWeight:'700', fontSize:'0.95rem', color:'#f0f6ff' },
+  grid7: { display:'grid', gridTemplateColumns:'repeat(7,1fr)', gap:'3px', marginBottom:'3px' },
+  dSemana: { textAlign:'center', fontSize:'0.68rem', color:'#5a7499', padding:'4px 0', fontWeight:'700' },
   celda: {
-    textAlign: 'center',
-    padding: '8px 4px',
-    borderRadius: '6px',
-    fontSize: '0.85rem',
-    cursor: 'pointer',
-    position: 'relative',
-    userSelect: 'none',
+    textAlign:'center', padding:'7px 2px 4px',
+    borderRadius:'6px', fontSize:'0.82rem',
+    cursor:'pointer', position:'relative',
+    userSelect:'none', minHeight:'34px',
   },
-  punto: {
-    position: 'absolute',
-    bottom: '2px',
-    left: '50%',
-    transform: 'translateX(-50%)',
-    width: '4px',
-    height: '4px',
-    borderRadius: '50%',
-    background: '#f97316',
+  puntos: {
+    display:'flex', justifyContent:'center', gap:'2px',
+    position:'absolute', bottom:'3px', left:0, right:0,
   },
-  leyenda: {
-    display: 'flex',
-    gap: '16px',
-    marginTop: '12px',
-    fontSize: '0.75rem',
-    color: '#94a3b8',
-  },
-  leyItem: { display: 'flex', alignItems: 'center', gap: '6px' },
-  dot: { width: '10px', height: '10px', borderRadius: '50%', display: 'inline-block' },
+  punto: { width:'5px', height:'5px', borderRadius:'50%', display:'inline-block' },
+  leyenda: { display:'flex', gap:'14px', marginTop:'12px', flexWrap:'wrap' },
+  leyItem: { display:'flex', alignItems:'center', gap:'5px', fontSize:'0.72rem', color:'#5a7499' },
+  lDot: { width:'8px', height:'8px', borderRadius:'50%', display:'inline-block', flexShrink:0 },
 }
 
 export default Calendar

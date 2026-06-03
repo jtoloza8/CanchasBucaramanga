@@ -1,86 +1,116 @@
-// Visualización SVG de cada cancha de baloncesto
-
-// Cancha completa (28m x 15m) con líneas reglamentarias
 function CanchaCompleta() {
   return (
-    <svg viewBox="0 0 560 300" width="100%" style={{ maxWidth: 480, borderRadius: 8 }}>
-      {/* Piso */}
-      <rect width="560" height="300" fill="#c2813a" rx="6" />
-      {/* Líneas del tablón */}
-      {[0,40,80,120,160,200,240,280,320,360,400,440,480,520,560].map(x => (
-        <line key={x} x1={x} y1="0" x2={x} y2="300" stroke="#a0692a" strokeWidth="1" opacity="0.4" />
-      ))}
-      {/* Borde de cancha */}
-      <rect x="10" y="10" width="540" height="280" fill="none" stroke="white" strokeWidth="3" />
+    <svg viewBox="0 0 600 320" width="100%" style={{ borderRadius: '8px', display: 'block' }}>
+      <defs>
+        <pattern id="wood" patternUnits="userSpaceOnUse" width="30" height="30">
+          <rect width="30" height="30" fill="#b5651d"/>
+          <line x1="0" y1="0" x2="30" y2="0" stroke="#a0522d" strokeWidth="0.5" opacity="0.5"/>
+        </pattern>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      {/* Suelo */}
+      <rect width="600" height="320" fill="url(#wood)" rx="8"/>
+      {/* Overlay oscuro en bordes */}
+      <rect width="600" height="320" fill="rgba(0,0,0,0.12)" rx="8"/>
+
+      {/* Línea exterior */}
+      <rect x="14" y="14" width="572" height="292" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="3" rx="2"/>
+
       {/* Línea central */}
-      <line x1="280" y1="10" x2="280" y2="290" stroke="white" strokeWidth="2" />
+      <line x1="300" y1="14" x2="300" y2="306" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+
       {/* Círculo central */}
-      <circle cx="280" cy="150" r="40" fill="none" stroke="white" strokeWidth="2" />
-      <circle cx="280" cy="150" r="3" fill="white" />
+      <circle cx="300" cy="160" r="50" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <circle cx="300" cy="160" r="4"  fill="rgba(255,255,255,0.9)"/>
+      {/* Semicírculo central izq */}
+      <path d="M300,110 A50,50 0 0,0 300,210" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeDasharray="6,4"/>
+      {/* Semicírculo central der */}
+      <path d="M300,110 A50,50 0 0,1 300,210" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeDasharray="6,4"/>
 
-      {/* Zona izquierda */}
-      <rect x="10" y="90" width="120" height="120" fill="none" stroke="white" strokeWidth="2" />
-      <rect x="10" y="110" width="55" height="80" fill="none" stroke="white" strokeWidth="2" />
-      {/* Tiro libre izquierdo */}
-      <path d="M130,90 A60,60 0 0,1 130,210" fill="none" stroke="white" strokeWidth="2" />
-      {/* Aro izquierdo */}
-      <circle cx="30" cy="150" r="11" fill="none" stroke="#e2e8f0" strokeWidth="2" />
-      <circle cx="30" cy="150" r="3" fill="#e2e8f0" />
-      {/* Tres puntos izquierda */}
-      <path d="M10,60 A170,170 0 0,1 10,240" fill="none" stroke="white" strokeWidth="2" strokeDasharray="none" />
+      {/* ZONA IZQUIERDA */}
+      <rect x="14" y="100" width="140" height="120" fill="rgba(249,115,22,0.08)" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      {/* Zona restringida izq */}
+      <rect x="14" y="120" width="65" height="80" fill="rgba(249,115,22,0.12)" stroke="rgba(255,255,255,0.7)" strokeWidth="1.5"/>
+      {/* Arco tiro libre izq */}
+      <path d="M154,100 A70,70 0 0,1 154,220" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      {/* Tres puntos izq */}
+      <path d="M14,46 L90,46" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <path d="M14,274 L90,274" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <path d="M90,46 A180,180 0 0,1 90,274" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      {/* Tablero izq */}
+      <rect x="14" y="136" width="6" height="48" fill="rgba(255,255,255,0.7)" rx="1"/>
+      {/* Aro izq */}
+      <circle cx="36" cy="160" r="14" fill="none" stroke="rgba(249,115,22,0.9)" strokeWidth="2.5" filter="url(#glow)"/>
+      <circle cx="36" cy="160" r="4"  fill="rgba(249,115,22,0.8)"/>
 
-      {/* Zona derecha */}
-      <rect x="430" y="90" width="120" height="120" fill="none" stroke="white" strokeWidth="2" />
-      <rect x="495" y="110" width="55" height="80" fill="none" stroke="white" strokeWidth="2" />
-      {/* Tiro libre derecho */}
-      <path d="M430,90 A60,60 0 0,0 430,210" fill="none" stroke="white" strokeWidth="2" />
-      {/* Aro derecho */}
-      <circle cx="530" cy="150" r="11" fill="none" stroke="#e2e8f0" strokeWidth="2" />
-      <circle cx="530" cy="150" r="3" fill="#e2e8f0" />
-      {/* Tres puntos derecha */}
-      <path d="M550,60 A170,170 0 0,0 550,240" fill="none" stroke="white" strokeWidth="2" />
+      {/* ZONA DERECHA */}
+      <rect x="446" y="100" width="140" height="120" fill="rgba(59,130,246,0.08)" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <rect x="521" y="120" width="65" height="80" fill="rgba(59,130,246,0.12)" stroke="rgba(255,255,255,0.7)" strokeWidth="1.5"/>
+      <path d="M446,100 A70,70 0 0,0 446,220" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <path d="M586,46 L510,46" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <path d="M586,274 L510,274" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <path d="M510,46 A180,180 0 0,0 510,274" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <rect x="580" y="136" width="6" height="48" fill="rgba(255,255,255,0.7)" rx="1"/>
+      <circle cx="564" cy="160" r="14" fill="none" stroke="rgba(249,115,22,0.9)" strokeWidth="2.5" filter="url(#glow)"/>
+      <circle cx="564" cy="160" r="4"  fill="rgba(249,115,22,0.8)"/>
 
       {/* Label */}
-      <text x="280" y="155" textAnchor="middle" fill="white" fontSize="11" opacity="0.7" fontWeight="bold">
+      <text x="300" y="165" textAnchor="middle" fill="rgba(255,255,255,0.25)" fontSize="13" fontWeight="800" letterSpacing="3">
         CANCHA COMPLETA
       </text>
     </svg>
   )
 }
 
-// Media cancha 3x3
 function Cancha3x3() {
   return (
-    <svg viewBox="0 0 300 300" width="100%" style={{ maxWidth: 280, borderRadius: 8 }}>
-      {/* Piso */}
-      <rect width="300" height="300" fill="#c2813a" rx="6" />
-      {/* Líneas del tablón */}
-      {[0,40,80,120,160,200,240,280].map(x => (
-        <line key={x} x1={x} y1="0" x2={x} y2="300" stroke="#a0692a" strokeWidth="1" opacity="0.4" />
-      ))}
-      {/* Borde */}
-      <rect x="10" y="10" width="280" height="280" fill="none" stroke="white" strokeWidth="3" />
-      {/* Zona */}
-      <rect x="10" y="85" width="130" height="130" fill="none" stroke="white" strokeWidth="2" />
-      {/* Tiro libre */}
-      <path d="M140,85 A65,65 0 0,1 140,215" fill="none" stroke="white" strokeWidth="2" />
-      {/* Aro */}
-      <circle cx="30" cy="150" r="13" fill="none" stroke="#e2e8f0" strokeWidth="2.5" />
-      <circle cx="30" cy="150" r="4" fill="#e2e8f0" />
-      {/* Tabla */}
-      <rect x="10" y="120" width="8" height="60" fill="#e2e8f0" opacity="0.6" />
-      {/* Tres puntos */}
-      <path d="M10,40 A200,200 0 0,1 10,260" fill="none" stroke="white" strokeWidth="2" />
+    <svg viewBox="0 0 340 320" width="100%" style={{ borderRadius: '8px', display: 'block' }}>
+      <defs>
+        <pattern id="wood2" patternUnits="userSpaceOnUse" width="30" height="30">
+          <rect width="30" height="30" fill="#b5651d"/>
+          <line x1="0" y1="0" x2="30" y2="0" stroke="#a0522d" strokeWidth="0.5" opacity="0.5"/>
+        </pattern>
+        <filter id="glow2">
+          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <rect width="340" height="320" fill="url(#wood2)" rx="8"/>
+      <rect width="340" height="320" fill="rgba(0,0,0,0.12)" rx="8"/>
+
+      {/* Línea exterior */}
+      <rect x="14" y="14" width="312" height="292" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="3" rx="2"/>
       {/* Línea de medio campo */}
-      <line x1="150" y1="10" x2="150" y2="290" stroke="white" strokeWidth="2" strokeDasharray="8,6" />
+      <line x1="170" y1="14" x2="170" y2="306" stroke="rgba(255,255,255,0.6)" strokeWidth="2" strokeDasharray="10,6"/>
+
+      {/* ZONA */}
+      <rect x="14" y="100" width="150" height="120" fill="rgba(59,130,246,0.1)" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <rect x="14" y="120" width="70"  height="80"  fill="rgba(59,130,246,0.15)" stroke="rgba(255,255,255,0.7)" strokeWidth="1.5"/>
+      {/* Arco tiro libre */}
+      <path d="M164,100 A80,80 0 0,1 164,220" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      {/* Tres puntos */}
+      <path d="M14,40 L80,40" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <path d="M14,280 L80,280" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      <path d="M80,40 A210,210 0 0,1 80,280" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="2"/>
+      {/* Tablero */}
+      <rect x="14" y="136" width="6" height="48" fill="rgba(255,255,255,0.7)" rx="1"/>
+      {/* Aro */}
+      <circle cx="40" cy="160" r="16" fill="none" stroke="rgba(249,115,22,0.9)" strokeWidth="2.5" filter="url(#glow2)"/>
+      <circle cx="40" cy="160" r="5"  fill="rgba(249,115,22,0.8)"/>
 
       {/* Label */}
-      <text x="220" y="155" textAnchor="middle" fill="white" fontSize="11" opacity="0.7" fontWeight="bold">3x3</text>
+      <text x="240" y="165" textAnchor="middle" fill="rgba(255,255,255,0.22)" fontSize="20" fontWeight="900" letterSpacing="2">
+        3×3
+      </text>
     </svg>
   )
 }
 
-// Componente exportado: recibe el tipo de cancha y renderiza la SVG correcta
 function CourtSVG({ tipo }) {
   return tipo === 'completa' ? <CanchaCompleta /> : <Cancha3x3 />
 }

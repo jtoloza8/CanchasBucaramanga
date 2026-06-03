@@ -1,115 +1,123 @@
+import { useState } from 'react'
 import { cancelarReserva } from '../services/api'
+import ReceiptModal from './ReceiptModal'
 
-// Lista de reservas para la fecha seleccionada
-function BookingList({ reservas, fecha, onActualizar }) {
+const cop = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',minimumFractionDigits:0}).format(n)
 
-  // Filtra solo las reservas activas del día seleccionado
-  const delDia = reservas.filter(r => r.fecha === fecha && r.estado === 'activa')
+function BookingList({ reservas, fecha, onActualizar, showToast }) {
+  const [recibo, setRecibo] = useState(null)
 
-  async function handleCancelar(id) {
-    if (!confirm('¿Cancelar esta reserva?')) return
+  const delDia = reservas
+    .filter(r => r.fecha === fecha && r.estado === 'activa')
+    .sort((a,b) => a.horaInicio.localeCompare(b.horaInicio))
+
+  async function handleCancelar(r) {
+    if (!confirm(`¿Cancelar la reserva de ${r.nombre}?`)) return
     try {
-      await cancelarReserva(id)
+      await cancelarReserva(r.id)
+      showToast('Reserva cancelada.', 'info')
       onActualizar()
     } catch (e) {
-      alert('Error al cancelar: ' + e.message)
+      showToast('Error al cancelar: ' + e.message, 'error')
     }
   }
 
-  return (
-    <div style={s.contenedor}>
-      <h3 style={s.titulo}>
-        Reservas del {formatearFecha(fecha)}
-        <span style={s.conteo}>{delDia.length}</span>
-      </h3>
+  const fmt = f => {
+    const d = new Date(f + 'T00:00:00')
+    return d.toLocaleDateString('es-CO', {weekday:'short', day:'numeric', month:'short'})
+  }
 
-      {delDia.length === 0 ? (
-        <div style={s.vacio}>
-          <p style={s.vacioPrincipal}>Sin reservas para este día</p>
-          <p style={s.vacioSub}>Selecciona una cancha para reservar</p>
+  return (
+    <>
+      <div style={s.box}>
+        <div style={s.header}>
+          <div>
+            <p style={s.titulo}>Reservas</p>
+            <p style={s.subtitulo}>{fmt(fecha)}</p>
+          </div>
+          <span style={s.badge}>{delDia.length}</span>
         </div>
-      ) : (
-        <div style={s.lista}>
-          {/* Ordena por hora de inicio */}
-          {[...delDia].sort((a,b) => a.horaInicio.localeCompare(b.horaInicio)).map(r => (
-            <div key={r.id} style={{ ...s.item, borderLeft: `3px solid ${r.cancha === 'completa' ? '#f97316' : '#3b82f6'}` }}>
-              <div style={s.itemTop}>
-                <span style={{ ...s.canchaTag, color: r.cancha === 'completa' ? '#f97316' : '#3b82f6' }}>
-                  {r.cancha === 'completa' ? '🏀 Completa' : '⚡ 3x3'}
-                </span>
-                <span style={s.hora}>{r.horaInicio} – {r.horaFin}</span>
-              </div>
-              <p style={s.nombre}>{r.nombre}</p>
-              {r.telefono && <p style={s.tel}>📞 {r.telefono}</p>}
-              <button style={s.btnCancelar} onClick={() => handleCancelar(r.id)}>
-                Cancelar
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+
+        {delDia.length === 0 ? (
+          <div style={s.vacio}>
+            <span style={s.vacioIcon}>📅</span>
+            <p style={s.vacioTxt}>Sin reservas para este día</p>
+            <p style={s.vacioSub}>Haz clic en una cancha para reservar</p>
+          </div>
+        ) : (
+          <div style={s.lista}>
+            {delDia.map(r => {
+              const color = r.cancha === 'completa' ? '#f97316' : '#3b82f6'
+              return (
+                <div key={r.id} style={{ ...s.item, borderLeft:`3px solid ${color}` }}>
+                  <div style={s.itemTop}>
+                    <span style={{ ...s.canchaTag, color }}>
+                      {r.cancha === 'completa' ? '🏀 Completa' : '⚡ 3x3'}
+                    </span>
+                    <span style={s.hora}>{r.horaInicio} – {r.horaFin}</span>
+                  </div>
+                  <p style={s.nombre}>{r.nombre}</p>
+                  {r.telefono && <p style={s.tel}>📞 {r.telefono}</p>}
+                  <div style={s.footer}>
+                    <span style={s.precio}>{cop(r.precio || 0)}</span>
+                    <div style={s.acciones}>
+                      <button style={s.btnRecibo} onClick={() => setRecibo(r)}>
+                        🧾 Recibo
+                      </button>
+                      <button style={s.btnCancelar} onClick={() => handleCancelar(r)}>
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {recibo && <ReceiptModal reserva={recibo} onCerrar={() => setRecibo(null)} />}
+    </>
   )
 }
 
-// Convierte '2025-06-03' en 'mar. 3 jun.'
-function formatearFecha(fecha) {
-  if (!fecha) return ''
-  const d = new Date(fecha + 'T00:00:00')
-  return d.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })
-}
-
 const s = {
-  contenedor: {
-    background: '#1e293b',
-    borderRadius: '12px',
-    padding: '20px',
+  box: { background:'#162032', borderRadius:'14px', padding:'20px' },
+  header: { display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'16px' },
+  titulo: { fontWeight:'700', fontSize:'1rem', color:'#f0f6ff' },
+  subtitulo: { color:'#5a7499', fontSize:'0.78rem', marginTop:'2px', textTransform:'capitalize' },
+  badge: {
+    background:'#1e3050', color:'#f0f6ff',
+    borderRadius:'20px', padding:'3px 12px',
+    fontSize:'0.82rem', fontWeight:'700',
   },
-  titulo: {
-    fontSize: '1rem',
-    fontWeight: '700',
-    color: '#f1f5f9',
-    marginBottom: '16px',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-  },
-  conteo: {
-    background: '#334155',
-    borderRadius: '12px',
-    padding: '2px 10px',
-    fontSize: '0.8rem',
-    color: '#94a3b8',
-  },
-  vacio: { textAlign: 'center', padding: '30px 0' },
-  vacioPrincipal: { color: '#64748b', fontSize: '0.95rem' },
-  vacioSub: { color: '#475569', fontSize: '0.8rem', marginTop: '6px' },
-  lista: { display: 'flex', flexDirection: 'column', gap: '10px' },
+  vacio: { textAlign:'center', padding:'30px 0' },
+  vacioIcon: { fontSize:'2.5rem', display:'block', marginBottom:'10px' },
+  vacioTxt: { color:'#5a7499', fontSize:'0.95rem', fontWeight:'600' },
+  vacioSub: { color:'#334155', fontSize:'0.8rem', marginTop:'4px' },
+  lista: { display:'flex', flexDirection:'column', gap:'10px' },
   item: {
-    background: '#0f172a',
-    borderRadius: '8px',
-    padding: '12px 14px',
-    position: 'relative',
+    background:'#0f1929', borderRadius:'10px',
+    padding:'12px 14px', display:'flex',
+    flexDirection:'column', gap:'4px',
   },
-  itemTop: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '6px',
+  itemTop: { display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'2px' },
+  canchaTag: { fontSize:'0.8rem', fontWeight:'800' },
+  hora: { color:'#5a7499', fontSize:'0.8rem' },
+  nombre: { color:'#f0f6ff', fontWeight:'600', fontSize:'0.9rem' },
+  tel: { color:'#5a7499', fontSize:'0.78rem' },
+  footer: { display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:'8px' },
+  precio: { color:'#f97316', fontWeight:'800', fontSize:'0.95rem' },
+  acciones: { display:'flex', gap:'6px' },
+  btnRecibo: {
+    background:'#1e3050', border:'1px solid #334155',
+    borderRadius:'6px', padding:'4px 10px',
+    color:'#f0f6ff', fontSize:'0.75rem', fontWeight:'600',
   },
-  canchaTag: { fontWeight: '700', fontSize: '0.85rem' },
-  hora: { color: '#94a3b8', fontSize: '0.85rem' },
-  nombre: { color: '#f1f5f9', fontWeight: '600', fontSize: '0.9rem' },
-  tel: { color: '#64748b', fontSize: '0.8rem', marginTop: '2px' },
   btnCancelar: {
-    marginTop: '8px',
-    background: 'none',
-    border: '1px solid #ef4444',
-    color: '#ef4444',
-    borderRadius: '6px',
-    padding: '4px 12px',
-    fontSize: '0.78rem',
-    fontWeight: '600',
+    background:'none', border:'1px solid #ef4444',
+    borderRadius:'6px', padding:'4px 10px',
+    color:'#ef4444', fontSize:'0.75rem', fontWeight:'600',
   }
 }
 

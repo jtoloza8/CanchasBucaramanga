@@ -1,4 +1,3 @@
-// Barra de estadísticas en tiempo real del dashboard
 function StatsBar({ stats }) {
   const cop = n => new Intl.NumberFormat('es-CO', {
     style: 'currency', currency: 'COP', minimumFractionDigits: 0
@@ -6,39 +5,39 @@ function StatsBar({ stats }) {
 
   const tarjetas = [
     {
-      icon: '💰',
-      label: 'Ingresos hoy',
+      icon: '💰', label: 'Ingresos hoy',
       valor: cop(stats?.ingresoHoy ?? 0),
-      sub: `Total: ${cop(stats?.ingresoTotal ?? 0)}`,
-      color: '#22c55e',
+      sub: `Total acumulado: ${cop(stats?.ingresoTotal ?? 0)}`,
+      color: '#16a34a', bg: '#f0fdf4', border: '#bbf7d0',
     },
     {
-      icon: '📋',
-      label: 'Reservas hoy',
+      icon: '📋', label: 'Reservas hoy',
       valor: stats?.reservasHoy ?? 0,
-      sub: `Total: ${stats?.reservasTotales ?? 0} reservas`,
-      color: '#3b82f6',
+      sub: `${stats?.reservasTotales ?? 0} reservas en total`,
+      color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe',
     },
     {
-      icon: '🏀',
-      label: 'Cancha Completa',
+      icon: '🏀', label: 'Cancha Completa',
       valor: stats?.canchaCompleta?.ocupada ? 'En uso' : 'Disponible',
-      sub: stats?.canchaCompleta?.ocupada ? 'Ocupada ahora' : 'Lista para reservar',
-      color: stats?.canchaCompleta?.ocupada ? '#ef4444' : '#22c55e',
+      sub:   stats?.canchaCompleta?.ocupada ? 'Ocupada ahora' : 'Lista para reservar',
+      color: stats?.canchaCompleta?.ocupada ? '#dc2626' : '#16a34a',
+      bg:    stats?.canchaCompleta?.ocupada ? '#fef2f2' : '#f0fdf4',
+      border:stats?.canchaCompleta?.ocupada ? '#fecaca' : '#bbf7d0',
     },
     {
-      icon: '⚡',
-      label: 'Cancha 3x3',
+      icon: '⚡', label: 'Cancha 3x3',
       valor: stats?.cancha3x3?.ocupada ? 'En uso' : 'Disponible',
-      sub: stats?.cancha3x3?.ocupada ? 'Ocupada ahora' : 'Lista para reservar',
-      color: stats?.cancha3x3?.ocupada ? '#ef4444' : '#22c55e',
+      sub:   stats?.cancha3x3?.ocupada ? 'Ocupada ahora' : 'Lista para reservar',
+      color: stats?.cancha3x3?.ocupada ? '#dc2626' : '#16a34a',
+      bg:    stats?.cancha3x3?.ocupada ? '#fef2f2' : '#f0fdf4',
+      border:stats?.cancha3x3?.ocupada ? '#fecaca' : '#bbf7d0',
     },
   ]
 
   return (
     <div style={s.barra}>
       {tarjetas.map((t, i) => (
-        <div key={i} style={{ ...s.card, borderTop: `2px solid ${t.color}` }}>
+        <div key={i} style={{ ...s.card, background: t.bg, border: `1px solid ${t.border}`, borderTop: `3px solid ${t.color}` }}>
           <div style={s.topRow}>
             <span style={s.icon}>{t.icon}</span>
             <span style={{ ...s.valor, color: t.color }}>{t.valor}</span>
@@ -53,24 +52,15 @@ function StatsBar({ stats }) {
 
 const s = {
   barra: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(4, 1fr)',
-    gap: '12px',
-    marginBottom: '24px',
+    display: 'grid', gridTemplateColumns: 'repeat(4,1fr)',
+    gap: '12px', marginBottom: '24px',
   },
-  card: {
-    background: '#162032',
-    borderRadius: '10px',
-    padding: '16px',
-  },
-  topRow: {
-    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-    marginBottom: '6px',
-  },
-  icon:  { fontSize: '1.4rem' },
-  valor: { fontWeight: '800', fontSize: '1.1rem' },
-  label: { color: '#f0f6ff', fontSize: '0.82rem', fontWeight: '600', marginBottom: '2px' },
-  sub:   { color: '#5a7499', fontSize: '0.75rem' },
+  card: { borderRadius: '12px', padding: '16px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' },
+  topRow: { display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'6px' },
+  icon: { fontSize: '1.4rem' },
+  valor: { fontWeight: '800', fontSize: '1.05rem' },
+  label: { color: '#0f172a', fontSize: '0.82rem', fontWeight: '600', marginBottom: '2px' },
+  sub:   { color: '#64748b', fontSize: '0.73rem' },
 }
 
 export default StatsBar

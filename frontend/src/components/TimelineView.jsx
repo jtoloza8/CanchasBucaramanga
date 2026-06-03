@@ -1,89 +1,71 @@
-// Vista de línea de tiempo: muestra las reservas del día como bloques por hora
 function TimelineView({ reservas, fecha }) {
-  const INICIO = 6   // 6am
-  const FIN    = 22  // 10pm
+  const INICIO = 6
+  const FIN    = 22
   const TOTAL  = FIN - INICIO
 
   const delDia = reservas.filter(r => r.fecha === fecha && r.estado === 'activa')
 
-  // Convierte 'HH:MM' en horas decimales (ej. '10:30' → 10.5)
   function toDecimal(t) {
     const [h, m] = t.split(':').map(Number)
     return h + m / 60
   }
 
-  const horaActualDecimal = (() => {
-    const n = new Date()
-    return n.getHours() + n.getMinutes() / 60
-  })()
-
-  const esHoy = fecha === new Date().toISOString().split('T')[0]
+  const ahora  = new Date()
+  const actual = ahora.getHours() + ahora.getMinutes() / 60
+  const esHoy  = fecha === new Date().toISOString().split('T')[0]
 
   return (
-    <div style={s.contenedor}>
-      <p style={s.titulo}>Línea de tiempo</p>
+    <div style={s.cont}>
+      <p style={s.titulo}>Línea de tiempo del día</p>
 
       <div style={s.track}>
-        {/* Bloques de reservas */}
+        {/* Reservas */}
         {delDia.map(r => {
-          const ini  = Math.max(toDecimal(r.horaInicio), INICIO)
-          const fin  = Math.min(toDecimal(r.horaFin),   FIN)
+          const ini   = Math.max(toDecimal(r.horaInicio), INICIO)
+          const fin   = Math.min(toDecimal(r.horaFin), FIN)
           const left  = ((ini - INICIO) / TOTAL) * 100
           const width = ((fin - ini)    / TOTAL) * 100
-          const color = r.cancha === 'completa' ? '#f97316' : '#3b82f6'
+          const color = r.cancha === 'completa' ? '#ea580c' : '#2563eb'
+          const bgL   = r.cancha === 'completa' ? '#fff7ed' : '#eff6ff'
 
           return (
-            <div
-              key={r.id}
-              title={`${r.nombre} | ${r.horaInicio}–${r.horaFin}`}
-              style={{
-                position: 'absolute',
-                left:   `${left}%`,
-                width:  `${width}%`,
-                top: '4px', bottom: '4px',
-                background: color + 'cc',
-                border: `1px solid ${color}`,
-                borderRadius: '4px',
-                display: 'flex', alignItems: 'center',
-                paddingLeft: '6px',
-                overflow: 'hidden',
-                cursor: 'default',
-              }}
-            >
-              <span style={{ fontSize: '0.65rem', color: '#fff', whiteSpace: 'nowrap', fontWeight: '600' }}>
+            <div key={r.id} title={`${r.nombre} · ${r.horaInicio}–${r.horaFin}`} style={{
+              position:'absolute', left:`${left}%`, width:`${width}%`,
+              top:'5px', bottom:'5px',
+              background: bgL, border:`1.5px solid ${color}`,
+              borderRadius:'5px', display:'flex', alignItems:'center',
+              paddingLeft:'6px', overflow:'hidden', cursor:'default',
+            }}>
+              <span style={{ fontSize:'0.65rem', color, fontWeight:'700', whiteSpace:'nowrap' }}>
                 {r.nombre.split(' ')[0]}
               </span>
             </div>
           )
         })}
 
-        {/* Línea de hora actual */}
-        {esHoy && horaActualDecimal >= INICIO && horaActualDecimal <= FIN && (
+        {/* Línea "ahora" */}
+        {esHoy && actual >= INICIO && actual <= FIN && (
           <div style={{
-            position: 'absolute',
-            left: `${((horaActualDecimal - INICIO) / TOTAL) * 100}%`,
-            top: 0, bottom: 0,
-            width: '2px',
-            background: '#22c55e',
-            zIndex: 10,
+            position:'absolute', left:`${((actual-INICIO)/TOTAL)*100}%`,
+            top:0, bottom:0, width:'2px', background:'#16a34a', zIndex:10,
           }}>
             <div style={{
-              position: 'absolute', top: '-16px', left: '-14px',
-              background: '#22c55e', borderRadius: '4px',
-              padding: '1px 5px', fontSize: '0.62rem', color: '#fff', fontWeight: '700',
-              whiteSpace: 'nowrap',
-            }}>
-              Ahora
-            </div>
+              position:'absolute', top:'-18px', left:'-14px',
+              background:'#16a34a', borderRadius:'4px',
+              padding:'1px 5px', fontSize:'0.6rem', color:'#fff', fontWeight:'700', whiteSpace:'nowrap',
+            }}>Ahora</div>
           </div>
         )}
       </div>
 
-      {/* Etiquetas de horas */}
-      <div style={s.etiquetas}>
-        {Array.from({ length: (FIN - INICIO) / 2 + 1 }, (_, i) => INICIO + i * 2).map(h => (
-          <span key={h} style={{ ...s.etiqueta, left: `${((h - INICIO) / TOTAL) * 100}%` }}>
-            {String(h).padStart(2,'0')}:00
+      {/* Etiquetas horas */}
+      <div style={{ position:'relative', height:'18px', marginTop:'4px' }}>
+        {Array.from({length:(FIN-INICIO)/2+1},(_,i)=>INICIO+i*2).map(h => (
+          <span key={h} style={{
+            position:'absolute', left:`${((h-INICIO)/TOTAL)*100}%`,
+            transform:'translateX(-50%)', fontSize:'0.6rem', color:'#94a3b8',
+          }}>
+            {String(h).padStart(2,'0')}h
           </span>
         ))}
       </div>
@@ -92,29 +74,13 @@ function TimelineView({ reservas, fecha }) {
 }
 
 const s = {
-  contenedor: { marginBottom: '16px' },
-  titulo: {
-    fontSize: '0.72rem', fontWeight: '700', color: '#5a7499',
-    letterSpacing: '1.2px', textTransform: 'uppercase', marginBottom: '10px',
-  },
+  cont: {},
+  titulo: { fontSize:'0.72rem', fontWeight:'700', color:'#64748b', letterSpacing:'1px', textTransform:'uppercase', marginBottom:'10px' },
   track: {
-    position: 'relative',
-    height: '36px',
-    background: '#0f1929',
-    borderRadius: '6px',
-    border: '1px solid #1e3050',
+    position:'relative', height:'40px',
+    background:'#f8fafc', borderRadius:'8px',
+    border:'1px solid #e2e8f0',
   },
-  etiquetas: {
-    position: 'relative',
-    height: '18px',
-    marginTop: '4px',
-  },
-  etiqueta: {
-    position: 'absolute',
-    transform: 'translateX(-50%)',
-    fontSize: '0.62rem',
-    color: '#5a7499',
-  }
 }
 
 export default TimelineView

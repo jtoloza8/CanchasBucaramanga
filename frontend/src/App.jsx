@@ -15,12 +15,12 @@ import { getReservas, getStats } from './services/api'
 function App() {
   const hoy = new Date().toISOString().split('T')[0]
 
-  const [reservas,          setReservas]          = useState([])
-  const [stats,             setStats]             = useState(null)
-  const [fechaSeleccionada, setFechaSeleccionada] = useState(hoy)
-  const [modal,             setModal]             = useState({ abierto: false, cancha: 'completa' })
-  const [cargando,          setCargando]          = useState(true)
-  const [toast,             setToast]             = useState(null)
+  const [reservas,           setReservas]           = useState([])
+  const [stats,              setStats]              = useState(null)
+  const [fechaSeleccionada,  setFechaSeleccionada]  = useState(hoy)
+  const [modal,              setModal]              = useState({ abierto: false, cancha: 'completa' })
+  const [cargando,           setCargando]           = useState(true)
+  const [toast,              setToast]              = useState(null)
 
   function showToast(mensaje, tipo = 'info') {
     setToast({ mensaje, tipo, id: Date.now() })
@@ -31,7 +31,7 @@ function App() {
       const [r, s] = await Promise.all([getReservas(), getStats()])
       setReservas(r)
       setStats(s)
-    } catch (e) {
+    } catch {
       showToast('Error al conectar con el servidor', 'error')
     } finally {
       setCargando(false)
@@ -40,14 +40,9 @@ function App() {
 
   useEffect(() => {
     cargarTodo()
-    // Refresca las stats cada 30 segundos para el estado en tiempo real
     const t = setInterval(cargarTodo, 30000)
     return () => clearInterval(t)
   }, [cargarTodo])
-
-  function abrirModal(cancha) {
-    setModal({ abierto: true, cancha })
-  }
 
   return (
     <div>
@@ -57,7 +52,7 @@ function App() {
         {cargando ? (
           <div style={s.spinner}>
             <span style={s.ball}>🏀</span>
-            <p style={s.cargandoTxt}>Cargando canchas...</p>
+            <p style={s.cargTxt}>Cargando canchas...</p>
           </div>
         ) : (
           <>
@@ -65,17 +60,17 @@ function App() {
 
             <div className="main-grid">
 
-              {/* Columna izquierda: canchas */}
+              {/* Columna canchas */}
               <div>
                 <p style={s.secLabel}>Canchas disponibles</p>
                 <div className="courts-grid">
-                  <CourtCard tipo="completa" reservas={reservas} onReservar={abrirModal} />
-                  <CourtCard tipo="3x3"      reservas={reservas} onReservar={abrirModal} />
+                  <CourtCard tipo="completa" reservas={reservas} onReservar={c=>setModal({abierto:true,cancha:c})} />
+                  <CourtCard tipo="3x3"      reservas={reservas} onReservar={c=>setModal({abierto:true,cancha:c})} />
                 </div>
               </div>
 
-              {/* Columna derecha: calendario + timeline + reservas */}
-              <div style={{ display:'flex', flexDirection:'column', gap:'16px' }}>
+              {/* Columna calendario */}
+              <div style={{display:'flex',flexDirection:'column',gap:'16px'}}>
                 <div>
                   <p style={s.secLabel}>Calendario</p>
                   <Calendar
@@ -102,45 +97,35 @@ function App() {
         )}
       </main>
 
-      {/* Modal de nueva reserva */}
       {modal.abierto && (
         <BookingModal
           canchaInicial={modal.cancha}
           fechaInicial={fechaSeleccionada}
-          onCerrar={() => setModal(m => ({...m, abierto: false}))}
+          onCerrar={()=>setModal(m=>({...m,abierto:false}))}
           onCreada={cargarTodo}
           showToast={showToast}
         />
       )}
 
-      {/* Notificación flotante */}
       {toast && (
-        <Toast
-          key={toast.id}
-          mensaje={toast.mensaje}
-          tipo={toast.tipo}
-          onClose={() => setToast(null)}
-        />
+        <Toast key={toast.id} mensaje={toast.mensaje} tipo={toast.tipo} onClose={()=>setToast(null)} />
       )}
     </div>
   )
 }
 
 const s = {
-  main: {
-    maxWidth: '1300px', margin: '0 auto',
-    padding: '24px 20px',
-  },
+  main: { maxWidth:'1300px', margin:'0 auto', padding:'24px 20px' },
   spinner: { textAlign:'center', padding:'80px 0' },
-  ball: { fontSize:'3rem', display:'block', marginBottom:'14px', animation:'bounce 1s infinite' },
-  cargandoTxt: { color:'#5a7499', fontSize:'1rem' },
+  ball: { fontSize:'3rem', display:'block', marginBottom:'14px' },
+  cargTxt: { color:'#94a3b8', fontSize:'1rem' },
   secLabel: {
-    fontSize:'0.72rem', fontWeight:'700', color:'#5a7499',
-    letterSpacing:'1.5px', textTransform:'uppercase',
-    marginBottom:'12px',
+    fontSize:'0.72rem', fontWeight:'700', color:'#94a3b8',
+    letterSpacing:'1.5px', textTransform:'uppercase', marginBottom:'12px',
   },
   timelineBox: {
-    background:'#162032', borderRadius:'14px', padding:'16px 20px',
+    background:'#ffffff', borderRadius:'14px',
+    padding:'16px 20px', boxShadow:'0 2px 12px rgba(0,0,0,0.06)',
   },
 }
 
